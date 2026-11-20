@@ -3,6 +3,7 @@ import Text from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { colors, spacing, radius, font } from '../../theme';
+import { LoadingState, ErrorState } from '../../components/ScreenState';
 import { useProfile } from '../../viewmodels/useProfile';
 import { useSignOut } from '../../viewmodels/useSignOut';
 
@@ -13,13 +14,19 @@ export default function ProfileScreen() {
 
   return (
     <View style={styles.screen}>
-      <View style={styles.header}>
-        <View style={styles.avatar}>
-          <Ionicons name="person" size={36} color={colors.onPrimary} />
+      {vm.loading ? (
+        <LoadingState label="Loading profile…" />
+      ) : vm.error ? (
+        <ErrorState message={vm.error} onRetry={vm.retry} />
+      ) : (
+        <View style={styles.header}>
+          <View style={styles.avatar}>
+            <Ionicons name="person" size={36} color={colors.onPrimary} />
+          </View>
+          <Text style={styles.name}>{vm.name}</Text>
+          <Text style={styles.muted}>{vm.email}</Text>
         </View>
-        <Text style={styles.name}>{vm.name}</Text>
-        <Text style={styles.muted}>{vm.email}</Text>
-      </View>
+      )}
 
       <Pressable style={styles.row} onPress={() => router.push('/notifications')}>
         <Ionicons name="notifications-outline" size={22} color={colors.primary} />
@@ -39,11 +46,13 @@ export default function ProfileScreen() {
         <Switch
           value={vm.alertsOn}
           onValueChange={vm.setAlertsOn}
+          disabled={vm.loading || !!vm.error}
           trackColor={{ true: colors.primary, false: colors.border }}
         />
       </View>
+      {!!vm.saveError && <Text style={styles.error}>{vm.saveError}</Text>}
 
-      {session.error && <Text style={styles.error}>{session.error}</Text>}
+      {!!session.error && <Text style={styles.error}>{session.error}</Text>}
 
       <Pressable style={styles.signOut} onPress={session.signOut} disabled={session.signingOut}>
         <Text style={styles.signOutText}>{session.signingOut ? 'Signing out…' : 'Sign out'}</Text>
