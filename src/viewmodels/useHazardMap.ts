@@ -1,21 +1,26 @@
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
-import { Report } from '../models/report';
+import { Coords, Report } from '../models/report';
 import { fetchReports } from '../services/reportService';
+import { getCurrentCoords } from '../services/positionService';
 
 export function useHazardMap() {
-  const [hazards, setHazards] = useState<Report[]>([]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [reports, setReports] = useState<Report[]>([]);
+  const [selected, setSelected] = useState<Report | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [here, setHere] = useState<Coords | null>(null);
+  const [locateError, setLocateError] = useState<string | null>(null);
 
-  const load = useCallback(() => {
-    setLoading(true);
+  const load = useCallback(async () => {
     setError(null);
-    fetchReports()
-      .then(setHazards)
-      .catch(() => setError('Could not load hazards on the map.'))
-      .finally(() => setLoading(false));
+    try {
+      setReports(await fetchReports());
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not load hazards on the map.');
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useFocusEffect(
@@ -24,9 +29,31 @@ export function useHazardMap() {
     }, [load]),
   );
 
-  const selected = hazards.find((h) => h.id === selectedId) ?? null;
-  const select = (id: string) => setSelectedId(id);
-  const clear = () => setSelectedId(null);
+  const locateMe = async () => {
+    setLocateError(null);
+    const coords = await getCurrentCoords();
+    if (coords) {
+      setHere({ latitude: coords.latitude, longitude: coords.longitude });
+    } else {
+      setLocateError('Turn on location access to see where you are.');
+    }
+  };
 
-  return { hazards, selected, select, clear, loading, error, retry: load };
+  const retry = () => {
+    setLoading(true);
+    load();
+  };
+
+  return {
+    reports,
+    selected,
+    select: (report: Report) => setSelected(report),
+    clear: () => setSelected(null),
+    loading,
+    error,
+    retry,
+    here,
+    locateMe,
+    locateError,
+  };
 }
