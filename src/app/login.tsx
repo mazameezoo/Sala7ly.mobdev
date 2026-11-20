@@ -74,8 +74,8 @@ export default function LoginScreen() {
 
         {vm.error && <Text style={styles.error}>{vm.error}</Text>}
 
-        <Pressable style={styles.button} onPress={vm.submit}>
-          <Text style={styles.buttonText}>{isRegister ? 'Create account' : 'Sign in'}</Text>
+        <Pressable style={[styles.button, vm.loading && styles.buttonDisabled]} onPress={vm.submit} disabled={vm.loading}>
+          <Text style={styles.buttonText}>{vm.loading ? 'Please wait…' : isRegister ? 'Create account' : 'Sign in'}</Text>
         </Pressable>
 
         <Text style={styles.footer}>
@@ -83,6 +83,10 @@ export default function LoginScreen() {
           <Text style={styles.link} onPress={() => vm.switchMode(isRegister ? 'signin' : 'register')}>
             {isRegister ? 'Sign in' : 'Register'}
           </Text>
+        </Text>
+
+        <Text style={styles.adminLink} onPress={() => router.push('/admin-login')}>
+          Admin sign in
         </Text>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -105,7 +109,9 @@ const styles = StyleSheet.create({
   input: { flex: 1, color: colors.text, fontSize: font.body, paddingVertical: spacing.sm },
   error: { color: colors.danger, fontSize: font.small },
   button: { minHeight: 52, borderRadius: radius.md, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  buttonDisabled: { opacity: 0.6 },
   buttonText: { color: colors.onPrimary, fontSize: font.body, fontWeight: '700' },
   footer: { color: colors.muted, fontSize: font.body, textAlign: 'center' },
   link: { color: colors.primary, fontWeight: '700' },
+  adminLink: { color: colors.muted, fontSize: font.small, textAlign: 'center', textDecorationLine: 'underline' },
 });

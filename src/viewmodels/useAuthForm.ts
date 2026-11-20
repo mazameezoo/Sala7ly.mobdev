@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { signIn, signUp } from '../services/authService';
 
 export type AuthMode = 'signin' | 'register';
 
@@ -11,13 +12,15 @@ export function useAuthForm(onSuccess: () => void) {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
   const switchMode = (next: AuthMode) => {
     setMode(next);
     setError(null);
   };
 
-  const submit = () => {
+  const submit = async () => {
+    if (loading) return;
     if (mode === 'register' && name.trim().length < 2) {
       setError('Enter your name.');
       return;
@@ -31,7 +34,19 @@ export function useAuthForm(onSuccess: () => void) {
       return;
     }
     setError(null);
-    onSuccess();
+    setLoading(true);
+    try {
+      if (mode === 'register') {
+        await signUp(name.trim(), email.trim().toLowerCase(), password);
+      } else {
+        await signIn(email.trim().toLowerCase(), password);
+      }
+      setLoading(false);
+      onSuccess();
+    } catch (e) {
+      setLoading(false);
+      setError(e instanceof Error ? e.message : 'Something went wrong. Please try again.');
+    }
   };
 
   return {
@@ -40,6 +55,6 @@ export function useAuthForm(onSuccess: () => void) {
     email, setEmail,
     password, setPassword,
     showPassword, toggleShowPassword: () => setShowPassword((v) => !v),
-    error, submit,
+    error, submit, loading,
   };
 }

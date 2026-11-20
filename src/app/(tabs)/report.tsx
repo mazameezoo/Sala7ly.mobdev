@@ -1,4 +1,4 @@
-import { View, TextInput, Pressable, ScrollView, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, TextInput, Pressable, ScrollView, Image, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
 import Text from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -16,15 +16,21 @@ export default function ReportScreen() {
         <Text style={styles.title}>Report a hazard</Text>
 
         <Pressable style={styles.photoBox} onPress={() => router.push('/camera')}>
-          <Ionicons name="camera-outline" size={32} color={colors.primary} />
-          <Text style={styles.photoText}>Add a photo</Text>
+          {vm.photoUri ? (
+            <Image source={{ uri: vm.photoUri }} style={styles.photo} />
+          ) : (
+            <>
+              <Ionicons name="camera-outline" size={32} color={colors.primary} />
+              <Text style={styles.photoText}>Add a photo</Text>
+            </>
+          )}
         </Pressable>
 
         <View style={styles.locationCard}>
           <Ionicons name="location-outline" size={22} color={colors.primary} />
           <View style={styles.grow}>
-            <Text style={styles.label}>Location</Text>
-            <Text style={styles.value}>Current location, tagged automatically</Text>
+            <Text style={styles.label}>{vm.locationTitle}</Text>
+            <Text style={styles.value}>{vm.locationLabel}</Text>
           </View>
         </View>
 
@@ -56,8 +62,8 @@ export default function ReportScreen() {
 
         {vm.error && <Text style={styles.error}>{vm.error}</Text>}
 
-        <Pressable style={styles.button} onPress={vm.submit}>
-          <Text style={styles.buttonText}>Submit report</Text>
+        <Pressable style={styles.button} onPress={vm.submit} disabled={vm.saving}>
+          <Text style={styles.buttonText}>{vm.saving ? 'Saving…' : 'Submit report'}</Text>
         </Pressable>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -69,7 +75,8 @@ const styles = StyleSheet.create({
   grow: { flex: 1 },
   content: { padding: spacing.md, gap: spacing.md },
   title: { fontSize: font.title, fontWeight: '700', color: colors.text },
-  photoBox: { height: 150, borderRadius: radius.md, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
+  photoBox: { height: 150, borderRadius: radius.md, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', gap: spacing.sm, overflow: 'hidden' },
+  photo: { width: '100%', height: '100%' },
   photoText: { color: colors.primary, fontSize: font.body, fontWeight: '600' },
   locationCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md },
   label: { color: colors.muted, fontSize: font.small, fontWeight: '600' },

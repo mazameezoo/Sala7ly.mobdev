@@ -4,10 +4,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { colors, spacing, radius, font } from '../../theme';
 import { useProfile } from '../../viewmodels/useProfile';
+import { useSignOut } from '../../viewmodels/useSignOut';
 
 export default function ProfileScreen() {
   const router = useRouter();
   const vm = useProfile();
+  const session = useSignOut(() => router.replace('/login'));
 
   return (
     <View style={styles.screen}>
@@ -41,8 +43,10 @@ export default function ProfileScreen() {
         />
       </View>
 
-      <Pressable style={styles.signOut} onPress={() => router.replace('/login')}>
-        <Text style={styles.signOutText}>Sign out</Text>
+      {session.error && <Text style={styles.error}>{session.error}</Text>}
+
+      <Pressable style={styles.signOut} onPress={session.signOut} disabled={session.signingOut}>
+        <Text style={styles.signOutText}>{session.signingOut ? 'Signing out…' : 'Sign out'}</Text>
       </Pressable>
     </View>
   );
@@ -56,6 +60,7 @@ const styles = StyleSheet.create({
   muted: { color: colors.muted, fontSize: font.small },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md, minHeight: 56 },
   rowText: { flex: 1, color: colors.text, fontSize: font.body },
+  error: { color: colors.danger, fontSize: font.small, textAlign: 'center' },
   signOut: { minHeight: 52, borderRadius: radius.md, borderWidth: 1, borderColor: colors.danger, alignItems: 'center', justifyContent: 'center', marginTop: spacing.md },
   signOutText: { color: colors.danger, fontSize: font.body, fontWeight: '700' },
 });

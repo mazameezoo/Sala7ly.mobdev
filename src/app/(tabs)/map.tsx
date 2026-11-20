@@ -4,6 +4,7 @@ import MapView, { Marker } from 'react-native-maps';
 import { useRouter } from 'expo-router';
 import { colors, status, spacing, radius, font } from '../../theme';
 import StatusPill from '../../components/StatusPill';
+import { LoadingState, ErrorState } from '../../components/ScreenState';
 import { useHazardMap } from '../../viewmodels/useHazardMap';
 
 const startRegion = {
@@ -23,6 +24,7 @@ export default function MapScreen() {
         style={styles.map}
         initialRegion={startRegion}
         userInterfaceStyle="dark"
+        showsUserLocation
         onPress={vm.clear}
       >
         {vm.hazards.map((h) => (
@@ -35,7 +37,19 @@ export default function MapScreen() {
         ))}
       </MapView>
 
-      {!vm.selected && (
+      {vm.loading && (
+        <View style={styles.overlay}>
+          <LoadingState label="Loading hazards…" />
+        </View>
+      )}
+
+      {!vm.loading && vm.error && (
+        <View style={styles.overlay}>
+          <ErrorState message={vm.error} onRetry={vm.retry} />
+        </View>
+      )}
+
+      {!vm.loading && !vm.error && !vm.selected && (
         <View style={styles.hint}>
           <Text style={styles.hintText}>Tap a pin to see the hazard</Text>
         </View>
@@ -66,6 +80,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   map: { flex: 1 },
   flex: { flex: 1 },
+  overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' },
   hint: { position: 'absolute', top: spacing.md, alignSelf: 'center', backgroundColor: colors.surface, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   hintText: { color: colors.text, fontSize: font.small, fontWeight: '600' },
   card: { position: 'absolute', left: spacing.md, right: spacing.md, bottom: spacing.md, backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md, gap: spacing.md },

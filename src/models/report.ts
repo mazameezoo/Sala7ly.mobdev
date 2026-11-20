@@ -18,4 +18,14 @@ export interface Report {
   verifications: number;
   latitude: number;
   longitude: number;
+  description?: string;
+  photoUri?: string;
+  userId?: string;
+}
+
+export interface StatusUpdate {
+  id: string;
+  from: ReportStatus;
+  to: ReportStatus;
+  createdAt: string;
 }
