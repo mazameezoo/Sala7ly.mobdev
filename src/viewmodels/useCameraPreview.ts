@@ -1,49 +1,61 @@
 import { useRef, useState } from 'react';
+import { Linking } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { setDraftPhoto } from '../services/photoDraft';
+import { pickPhotoFromGallery } from '../services/photoService';
 
 export function useCameraPreview(onDone: () => void) {
   const cameraRef = useRef<CameraView>(null);
-  const [permission, askPermission] = useCameraPermissions();
+  const [permission, requestPermission] = useCameraPermissions();
   const [photoUri, setPhotoUri] = useState<string | null>(null);
+  const [taking, setTaking] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const takePhoto = async () => {
+    if (taking || !cameraRef.current) return;
+    setTaking(true);
+    setError(null);
     try {
-      const photo = await cameraRef.current?.takePictureAsync({ quality: 0.5 });
-      if (!photo) {
-        setError('Camera is not ready. Try again.');
-        return;
-      }
-      setPhotoUri(photo.uri);
-      setError(null);
+      const picture = await cameraRef.current.takePictureAsync({ quality: 0.5 });
+      setPhotoUri(picture.uri);
     } catch {
-      setError('Could not take the photo. Try again.');
+      setError('Could not take the photo. Please try again.');
+    } finally {
+      setTaking(false);
     }
   };
 
-  const retake = () => setPhotoUri(null);
+  const pickFromGallery = async () => {
+    setError(null);
+    try {
+      const uri = await pickPhotoFromGallery();
+      if (uri) setPhotoUri(uri);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not open your photos.');
+    }
+  };
 
   const confirmPhoto = () => {
+    if (!photoUri) return;
     setDraftPhoto(photoUri);
     onDone();
   };
 
-  const permissionMessage =
-    permission && !permission.canAskAgain
-      ? 'Camera access is blocked. Enable it in Settings > Expo Go > Camera.'
-      : 'Camera permission is needed to take a photo of the hazard.';
+  const blocked = permission !== null && !permission.granted && !permission.canAskAgain;
 
   return {
     cameraRef,
-    loadingPermission: !permission,
+    loadingPermission: permission === null,
     granted: permission?.granted ?? false,
-    permissionMessage,
-    askPermission,
+    blocked,
+    askPermission: requestPermission,
+    openSettings: () => Linking.openSettings(),
     photoUri,
+    taking,
     error,
     takePhoto,
-    retake,
+    pickFromGallery,
+    retake: () => setPhotoUri(null),
     confirmPhoto,
   };
 }
