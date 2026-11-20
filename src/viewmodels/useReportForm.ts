@@ -1,33 +1,41 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
-import { HazardCategory } from '../models/report';
+import { Coords, HazardCategory } from '../models/report';
 import { addReport } from '../services/reportService';
-import { getCurrentPlace, Place } from '../services/locationService';
+import { getCurrentPlace } from '../services/locationService';
+import { getStreetName } from '../services/geocodingService';
 import { getDraftPhoto, setDraftPhoto } from '../services/photoDraft';
+import { validateReport, isReportValid } from './reportValidation';
 
-export function useReportForm(onSent: () => void) {
+type PlaceState = { latitude: number; longitude: number; label: string; fromGoogle: boolean };
+
+export function useReportForm(onSubmitted: () => void) {
   const [category, setCategory] = useState<HazardCategory | null>(null);
   const [description, setDescription] = useState('');
   const [photoUri, setPhotoUri] = useState<string | null>(null);
-  const [place, setPlace] = useState<Place | null>(null);
+  const [place, setPlace] = useState<PlaceState | null>(null);
   const [locating, setLocating] = useState(true);
+  const [locationError, setLocationError] = useState<string | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const locate = () => {
+  const locate = useCallback(async () => {
     setLocating(true);
-    getCurrentPlace()
-      .then((found) => {
-        setPlace(found);
-        setError(null);
-      })
-      .catch((e: Error) => setError(e.message))
-      .finally(() => setLocating(false));
-  };
+    setLocationError(null);
+    try {
+      const found = await getCurrentPlace();
+      setPlace({ latitude: found.latitude, longitude: found.longitude, label: found.label, fromGoogle: found.source === 'google' });
+    } catch (e) {
+      setLocationError(e instanceof Error ? e.message : 'Could not get your location.');
+    } finally {
+      setLocating(false);
+    }
+  }, []);
 
   useEffect(() => {
     locate();
-  }, []);
+  }, [locate]);
 
   useFocusEffect(
     useCallback(() => {
@@ -35,34 +43,34 @@ export function useReportForm(onSent: () => void) {
     }, []),
   );
 
-  const locationLabel = locating
-    ? 'Finding your location…'
-    : place
-      ? place.label
-      : 'Location not available';
+  const adjustPin = async (coords: Coords) => {
+    setPickerOpen(false);
+    setLocating(true);
+    setLocationError(null);
+    try {
+      const label = await getStreetName(coords.latitude, coords.longitude);
+      setPlace({ latitude: coords.latitude, longitude: coords.longitude, label, fromGoogle: true });
+    } catch {
+      const label = `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`;
+      setPlace({ latitude: coords.latitude, longitude: coords.longitude, label, fromGoogle: false });
+    } finally {
+      setLocating(false);
+    }
+  };
 
-  const locationTitle = place?.source === 'google' ? 'Location · Google Maps' : 'Location';
+  const errors = validateReport({ photoUri, category, description, hasLocation: place !== null && !locating });
+  const canSubmit = isReportValid(errors) && !saving;
 
   const submit = async () => {
-    if (!category) {
-      setError('Choose a hazard category.');
-      return;
-    }
-    if (description.trim().length < 10) {
-      setError('Describe the hazard in at least 10 characters.');
-      return;
-    }
-    if (!place) {
-      setError('Your location is not ready yet. Check GPS and try again.');
-      return;
-    }
+    if (!canSubmit || !place || !category || !photoUri) return;
     setSaving(true);
+    setError(null);
     try {
       await addReport({
         id: Date.now().toString(),
         category,
         description: description.trim(),
-        photoUri: photoUri ?? undefined,
+        photoUri,
         location: place.label,
         latitude: place.latitude,
         longitude: place.longitude,
@@ -74,19 +82,37 @@ export function useReportForm(onSent: () => void) {
       setDescription('');
       setPhotoUri(null);
       setDraftPhoto(null);
-      setError(null);
-      onSent();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not save the report.');
-    } finally {
       setSaving(false);
+      onSubmitted();
+    } catch (e) {
+      setSaving(false);
+      setError(e instanceof Error ? e.message : 'Could not send the report. Please try again.');
     }
   };
 
+  const locationLabel = locating ? 'Finding your location…' : place?.label ?? 'Location not available';
+  const locationTitle = place?.fromGoogle && !locating ? 'Location · Google Maps' : 'Location';
+
   return {
-    category, setCategory,
-    description, setDescription,
-    photoUri, error, submit,
-    locationLabel, locationTitle, locate, saving,
+    category,
+    setCategory,
+    description,
+    setDescription,
+    photoUri,
+    place,
+    locating,
+    locationError,
+    locationLabel,
+    locationTitle,
+    locate,
+    pickerOpen,
+    openPicker: () => setPickerOpen(true),
+    closePicker: () => setPickerOpen(false),
+    adjustPin,
+    errors,
+    canSubmit,
+    saving,
+    error,
+    submit,
   };
 }

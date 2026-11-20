@@ -4,6 +4,6 @@ export function setDraftPhoto(uri: string | null) {
   draftPhoto = uri;
 }
 
-export function getDraftPhoto() {
+export function getDraftPhoto(): string | null {
   return draftPhoto;
 }
