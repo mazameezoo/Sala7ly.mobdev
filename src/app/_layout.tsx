@@ -32,6 +32,7 @@ export default function RootLayout() {
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+      <Stack.Screen name="(tabs)" options={{ title: 'Back' }} />
       <Stack.Screen name="hazard/[id]" options={{ ...header, title: 'Hazard details' }} />
       <Stack.Screen name="report/[id]" options={{ ...header, title: 'Report status' }} />
       <Stack.Screen name="camera" options={{ ...header, title: 'Add photo' }} />

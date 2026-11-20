@@ -31,7 +31,6 @@ export default function AuthorityScreen() {
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={vm.refreshing} onRefresh={vm.refresh} tintColor={colors.accent} />}
       >
-        <Text style={styles.title}>Authority dashboard</Text>
 
         <View style={styles.summary}>
           <Text style={styles.number}>{vm.open.length}</Text>

@@ -41,7 +41,6 @@ export default function MyReportsScreen() {
       contentContainerStyle={styles.content}
       refreshControl={<RefreshControl refreshing={vm.refreshing} onRefresh={vm.refresh} tintColor={colors.accent} />}
     >
-      <Text style={styles.title}>My reports</Text>
 
       {vm.total === 0 ? (
         <EmptyState title="You haven't reported anything yet" message="Hazards you report appear here so you can follow them." />
