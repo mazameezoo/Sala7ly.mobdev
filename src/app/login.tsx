@@ -31,59 +31,70 @@ export default function LoginScreen() {
         </View>
 
         {isRegister && (
-          <View style={styles.field}>
-            <Ionicons name="person-outline" size={20} color={colors.muted} />
-            <TextInput
-              style={styles.input}
-              placeholder="Full name"
-              placeholderTextColor={colors.muted}
-              value={vm.name}
-              onChangeText={vm.setName}
-            />
+          <View style={styles.group}>
+            <Text style={styles.label}>Full name</Text>
+            <View style={styles.field}>
+              <Ionicons name="person-outline" size={20} color={colors.muted} />
+              <TextInput
+                style={styles.input}
+                placeholder="e.g. Mazen Mohamed"
+                placeholderTextColor={colors.muted}
+                value={vm.name}
+                onChangeText={vm.setName}
+                accessibilityLabel="Full name"
+              />
+            </View>
           </View>
         )}
 
-        <View style={styles.field}>
-          <Ionicons name="mail-outline" size={20} color={colors.muted} />
-          <TextInput
-            style={styles.input}
-            placeholder="Email"
-            placeholderTextColor={colors.muted}
-            autoCapitalize="none"
-            keyboardType="email-address"
-            value={vm.email}
-            onChangeText={vm.setEmail}
-          />
+        <View style={styles.group}>
+          <Text style={styles.label}>Email</Text>
+          <View style={styles.field}>
+            <Ionicons name="mail-outline" size={20} color={colors.muted} />
+            <TextInput
+              style={styles.input}
+              placeholder="you@gmail.com"
+              placeholderTextColor={colors.muted}
+              autoCapitalize="none"
+              keyboardType="email-address"
+              value={vm.email}
+              onChangeText={vm.setEmail}
+              accessibilityLabel="Email"
+            />
+          </View>
         </View>
 
-        <View style={styles.field}>
-          <Ionicons name="lock-closed-outline" size={20} color={colors.muted} />
-          <TextInput
-            style={styles.input}
-            placeholder="Password"
-            placeholderTextColor={colors.muted}
-            secureTextEntry={!vm.showPassword}
-            autoCapitalize="none"
-            value={vm.password}
-            onChangeText={vm.setPassword}
-          />
-          <Pressable onPress={vm.toggleShowPassword} hitSlop={12}>
-            <Ionicons name={vm.showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color={colors.muted} />
-          </Pressable>
+        <View style={styles.group}>
+          <Text style={styles.label}>Password</Text>
+          <View style={styles.field}>
+            <Ionicons name="lock-closed-outline" size={20} color={colors.muted} />
+            <TextInput
+              style={styles.input}
+              placeholder="At least 6 characters"
+              placeholderTextColor={colors.muted}
+              secureTextEntry={!vm.showPassword}
+              autoCapitalize="none"
+              value={vm.password}
+              onChangeText={vm.setPassword}
+              accessibilityLabel="Password"
+            />
+            <Pressable onPress={vm.toggleShowPassword} hitSlop={12}>
+              <Ionicons name={vm.showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color={colors.muted} />
+            </Pressable>
+          </View>
+          {!isRegister && (
+            <Text style={styles.forgot} onPress={vm.forgotPassword}>
+              Forgot password?
+            </Text>
+          )}
         </View>
 
-        {vm.error && <Text style={styles.error}>{vm.error}</Text>}
+        {!!vm.error && <Text style={styles.error}>{vm.error}</Text>}
+        {!!vm.info && <Text style={styles.info}>{vm.info}</Text>}
 
         <Pressable style={[styles.button, vm.loading && styles.buttonDisabled]} onPress={vm.submit} disabled={vm.loading}>
           <Text style={styles.buttonText}>{vm.loading ? 'Please wait…' : isRegister ? 'Create account' : 'Sign in'}</Text>
         </Pressable>
-
-        <Text style={styles.footer}>
-          {isRegister ? 'Already have an account? ' : 'New to Sala7ly? '}
-          <Text style={styles.link} onPress={() => vm.switchMode(isRegister ? 'signin' : 'register')}>
-            {isRegister ? 'Sign in' : 'Register'}
-          </Text>
-        </Text>
 
         <Text style={styles.adminLink} onPress={() => router.push('/admin-login')}>
           Admin sign in
@@ -97,21 +108,21 @@ const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.background },
   content: { flexGrow: 1, justifyContent: 'center', padding: spacing.lg, gap: spacing.md },
   brand: { alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md },
-  logo: { width: 72, height: 72, borderRadius: radius.lg, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  appName: { color: colors.text, fontSize: font.title + 4, fontWeight: '800' },
   tagline: { color: colors.muted, fontSize: font.body, textAlign: 'center' },
   toggle: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: radius.pill, padding: 4 },
   toggleItem: { flex: 1, minHeight: 44, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   toggleActive: { backgroundColor: colors.surfaceRaised },
   toggleText: { color: colors.muted, fontSize: font.body, fontWeight: '600' },
   toggleTextActive: { color: colors.text },
+  group: { gap: spacing.xs },
+  label: { color: colors.text, fontSize: font.small, fontWeight: '700' },
   field: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 52, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md },
   input: { flex: 1, color: colors.text, fontSize: font.body, paddingVertical: spacing.sm },
+  forgot: { color: colors.primary, fontSize: font.small, fontWeight: '700', alignSelf: 'flex-end', paddingVertical: spacing.xs },
   error: { color: colors.danger, fontSize: font.small },
+  info: { color: colors.success, fontSize: font.small },
   button: { minHeight: 52, borderRadius: radius.md, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   buttonDisabled: { opacity: 0.6 },
   buttonText: { color: colors.onPrimary, fontSize: font.body, fontWeight: '700' },
-  footer: { color: colors.muted, fontSize: font.body, textAlign: 'center' },
-  link: { color: colors.primary, fontWeight: '700' },
   adminLink: { color: colors.muted, fontSize: font.small, textAlign: 'center', textDecorationLine: 'underline' },
 });

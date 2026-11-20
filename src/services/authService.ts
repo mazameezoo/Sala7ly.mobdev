@@ -52,6 +52,15 @@ export async function signOut(): Promise<void> {
   }
 }
 
+export async function sendPasswordReset(email: string): Promise<void> {
+  try {
+    const { error } = await supabase.auth.resetPasswordForEmail(email);
+    if (error) throw error;
+  } catch (e) {
+    throw toFriendlyAuthError(e as AuthProblem);
+  }
+}
+
 export async function getCurrentUserId(): Promise<string | null> {
   try {
     const { data } = await supabase.auth.getSession();

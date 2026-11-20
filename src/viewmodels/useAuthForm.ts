@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { signIn, signUp } from '../services/authService';
+import { signIn, signUp, sendPasswordReset } from '../services/authService';
+import { EMAIL_RE, validateCredentials } from './validation';
 
 export type AuthMode = 'signin' | 'register';
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function useAuthForm(onSuccess: () => void) {
   const [mode, setMode] = useState<AuthMode>('signin');
@@ -12,25 +11,25 @@ export function useAuthForm(onSuccess: () => void) {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   const switchMode = (next: AuthMode) => {
     setMode(next);
     setError(null);
+    setInfo(null);
   };
 
   const submit = async () => {
     if (loading) return;
+    setInfo(null);
     if (mode === 'register' && name.trim().length < 2) {
-      setError('Enter your name.');
+      setError('Enter your name (at least 2 characters).');
       return;
     }
-    if (!EMAIL_RE.test(email.trim())) {
-      setError('Enter a valid email address.');
-      return;
-    }
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters.');
+    const problem = validateCredentials(email, password);
+    if (problem) {
+      setError(problem);
       return;
     }
     setError(null);
@@ -49,12 +48,31 @@ export function useAuthForm(onSuccess: () => void) {
     }
   };
 
+  const forgotPassword = async () => {
+    if (loading) return;
+    setInfo(null);
+    if (!EMAIL_RE.test(email.trim())) {
+      setError('Type your email above, then tap Forgot password.');
+      return;
+    }
+    setError(null);
+    setLoading(true);
+    try {
+      await sendPasswordReset(email.trim().toLowerCase());
+      setInfo('If this email has an account, a reset link is on its way.');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not send the reset email.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return {
     mode, switchMode,
     name, setName,
     email, setEmail,
     password, setPassword,
     showPassword, toggleShowPassword: () => setShowPassword((v) => !v),
-    error, submit, loading,
+    error, info, submit, forgotPassword, loading,
   };
 }
