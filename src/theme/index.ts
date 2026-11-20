@@ -23,7 +23,7 @@ export const colors = {
 };
 
 export const status = {
-  submitted: colors.error,
+  submitted: colors.textMuted,
   verified: colors.accent,
   fixed: colors.success,
 };

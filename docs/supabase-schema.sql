@@ -193,3 +193,28 @@ $$;
 
 revoke execute on function public.change_report_status(uuid, text) from public, anon;
 grant execute on function public.change_report_status(uuid, text) to authenticated;
+
+alter table public.status_updates alter column authority_id drop not null;
+
+create or replace function public.count_verification()
+returns trigger language plpgsql security definer set search_path = public
+as $$
+declare
+  v_count integer;
+  v_status text;
+  v_owner uuid;
+  v_category text;
+begin
+  update public.reports set verifications = verifications + 1
+  where id = new.report_id
+  returning verifications, status, user_id, category into v_count, v_status, v_owner, v_category;
+  if v_status = 'submitted' and v_count >= 3 then
+    update public.reports set status = 'verified' where id = new.report_id;
+    insert into public.status_updates (report_id, authority_id, from_status, to_status)
+    values (new.report_id, null, 'submitted', 'verified');
+    insert into public.notifications (user_id, report_id, title, body)
+    values (v_owner, new.report_id, 'Report verified', 'Three drivers confirmed your ' || lower(v_category) || ' report.');
+  end if;
+  return new;
+end;
+$$;

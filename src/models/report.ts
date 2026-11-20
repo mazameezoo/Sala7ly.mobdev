@@ -9,6 +9,11 @@ export const HAZARD_CATEGORIES: HazardCategory[] = [
 
 export type ReportStatus = 'submitted' | 'verified' | 'fixed';
 
+export interface Coords {
+  latitude: number;
+  longitude: number;
+}
+
 export interface Report {
   id: string;
   category: HazardCategory;
