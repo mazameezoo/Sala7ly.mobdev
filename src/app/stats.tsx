@@ -3,10 +3,35 @@ import Text from '../components/AppText';
 import { colors, spacing, radius, font } from '../theme';
 import AnimatedBar from '../components/AnimatedBar';
 import FadeInCard from '../components/FadeInCard';
+import { LoadingState, EmptyState, ErrorState } from '../components/ScreenState';
 import { useHotspots } from '../viewmodels/useHotspots';
 
 export default function StatsScreen() {
   const vm = useHotspots();
+
+  if (vm.loading) {
+    return (
+      <View style={styles.center}>
+        <LoadingState label="Loading stats…" />
+      </View>
+    );
+  }
+
+  if (vm.error) {
+    return (
+      <View style={styles.center}>
+        <ErrorState message={vm.error} onRetry={vm.retry} />
+      </View>
+    );
+  }
+
+  if (vm.total === 0) {
+    return (
+      <View style={styles.center}>
+        <EmptyState title="No reports yet" message="Stats appear once drivers start reporting hazards." />
+      </View>
+    );
+  }
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
@@ -16,8 +41,8 @@ export default function StatsScreen() {
           <Text style={styles.muted}>Total reports</Text>
         </View>
         <View style={styles.card}>
-          <Text style={styles.big}>{vm.top.category}</Text>
-          <Text style={styles.muted}>Top hotspot</Text>
+          <Text style={styles.big}>{vm.topLabel}</Text>
+          <Text style={styles.muted}>Top category</Text>
         </View>
       </View>
 
@@ -39,6 +64,7 @@ export default function StatsScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
+  center: { flex: 1, justifyContent: 'center', backgroundColor: colors.background },
   content: { padding: spacing.md, gap: spacing.md },
   row: { flexDirection: 'row', gap: spacing.md },
   card: { flex: 1, backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },

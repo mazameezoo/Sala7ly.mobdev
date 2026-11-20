@@ -1,4 +1,4 @@
-import { View, ScrollView, Pressable, StyleSheet } from 'react-native';
+import { View, ScrollView, Pressable, RefreshControl, StyleSheet } from 'react-native';
 import Text from '../../components/AppText';
 import { useRouter } from 'expo-router';
 import { colors, spacing, radius, font } from '../../theme';
@@ -15,7 +15,11 @@ export default function HazardsScreen() {
   const filters = ['All', ...HAZARD_CATEGORIES] as const;
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      refreshControl={<RefreshControl refreshing={vm.refreshing} onRefresh={vm.refresh} tintColor={colors.accent} />}
+    >
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
         {filters.map((f) => {
           const active = vm.filter === f;
@@ -29,23 +33,24 @@ export default function HazardsScreen() {
 
       {vm.loading && <LoadingState label="Loading hazards…" />}
 
-      {!vm.loading && vm.error && <ErrorState message={vm.error} onRetry={vm.retry} />}
+      {!vm.loading && !!vm.error && <ErrorState message={vm.error} onRetry={vm.retry} />}
 
-      {!vm.loading && !vm.error && vm.hazards.length === 0 && (
-        <EmptyState title="No hazards here" message="Nothing reported in this category yet. Roads look clear!" />
+      {!vm.loading && !vm.error && vm.rows.length === 0 && (
+        <EmptyState title="No hazards reported yet" message="Nothing in this category. Roads look clear!" />
       )}
 
-      {!vm.loading && !vm.error && vm.hazards.map((h, i) => (
-        <FadeInCard key={`${vm.filter}-${h.id}`} index={i}>
+      {!vm.loading && !vm.error && vm.rows.map(({ report, meta }, i) => (
+        <FadeInCard key={`${vm.filter}-${report.id}`} index={i}>
           <PressableScale
             style={styles.card}
-            onPress={() => router.push({ pathname: '/hazard/[id]', params: { id: String(h.id) } })}
+            onPress={() => router.push({ pathname: '/hazard/[id]', params: { id: report.id } })}
           >
             <View style={styles.flex}>
-              <Text style={styles.cardTitle}>{h.category}</Text>
-              <Text style={styles.muted}>{h.location}</Text>
+              <Text style={styles.cardTitle}>{report.category}</Text>
+              <Text style={styles.muted} numberOfLines={1}>{report.location}</Text>
+              <Text style={styles.muted}>{meta}</Text>
             </View>
-            <StatusPill status={h.status} />
+            <StatusPill status={report.status} />
           </PressableScale>
         </FadeInCard>
       ))}

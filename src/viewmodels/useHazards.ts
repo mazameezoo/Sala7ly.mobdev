@@ -1,27 +1,52 @@
-import { useEffect, useState } from 'react';
-import { Report, HazardCategory } from '../models/report';
+import { useCallback, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { Report, HazardCategory, Coords } from '../models/report';
 import { fetchReports } from '../services/reportService';
+import { getCurrentCoords } from '../services/positionService';
+import { distanceMeters, formatDistance } from '../services/helpers';
 
 export function useHazards() {
   const [all, setAll] = useState<Report[]>([]);
+  const [here, setHere] = useState<Coords | null>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<HazardCategory | 'All'>('All');
 
-  const load = () => {
-    setLoading(true);
+  const load = useCallback(async (isRefresh: boolean) => {
+    if (isRefresh) setRefreshing(true);
     setError(null);
-    fetchReports()
-      .then(setAll)
-      .catch(() => setError('Could not load hazards. Check your connection.'))
-      .finally(() => setLoading(false));
-  };
-
-  useEffect(() => {
-    load();
+    try {
+      const [reports, coords] = await Promise.all([fetchReports(), getCurrentCoords()]);
+      setAll(reports);
+      setHere(coords);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not load hazards.');
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
   }, []);
 
-  const hazards = filter === 'All' ? all : all.filter((r) => r.category === filter);
+  useFocusEffect(
+    useCallback(() => {
+      load(false);
+    }, [load]),
+  );
 
-  return { hazards, filter, setFilter, loading, error, retry: load };
+  const filtered = filter === 'All' ? all : all.filter((r) => r.category === filter);
+  const rows = filtered
+    .map((report) => {
+      const distance = here ? distanceMeters(here, report) : null;
+      const meta = distance === null ? report.createdAt : `${formatDistance(distance)} · ${report.createdAt}`;
+      return { report, distance, meta };
+    })
+    .sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0));
+
+  const retry = () => {
+    setLoading(true);
+    load(false);
+  };
+
+  return { rows, filter, setFilter, loading, refreshing, error, retry, refresh: () => load(true) };
 }
