@@ -16,6 +16,7 @@ export const STATUS_FILTERS: { key: StatusFilter; label: string }[] = [
   { key: 'all', label: 'All' },
   { key: 'submitted', label: 'Submitted' },
   { key: 'verified', label: 'Verified' },
+  { key: 'in_progress', label: 'In progress' },
   { key: 'fixed', label: 'Fixed' },
 ];
 

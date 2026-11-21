@@ -52,21 +52,26 @@ export async function saveReports(reports: Report[]): Promise<void> {
   await saveJson(CACHE_KEY, reports);
 }
 
-export async function fetchReports(): Promise<Report[]> {
+export async function fetchReportsResult(): Promise<{ reports: Report[]; offline: boolean }> {
   if (demoMode === 'error') throw new Error('Network error');
-  if (demoMode === 'empty') return [];
+  if (demoMode === 'empty') return { reports: [], offline: false };
   const { data, error } = await supabase
     .from('reports')
     .select('*')
     .order('created_at', { ascending: false });
   if (error) {
     const cached = await readCache();
-    if (cached.length > 0) return cached;
+    if (cached.length > 0) return { reports: cached, offline: true };
     throw dbError(error, 'Could not load hazards. Please try again.');
   }
   const reports = (data as ReportRow[]).map(toReport);
   await saveReports(reports).catch(() => undefined);
-  return reports;
+  return { reports, offline: false };
+}
+
+export async function fetchReports(): Promise<Report[]> {
+  const result = await fetchReportsResult();
+  return result.reports;
 }
 
 export async function fetchMyReports(): Promise<Report[]> {

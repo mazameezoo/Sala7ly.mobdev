@@ -7,7 +7,7 @@ export const HAZARD_CATEGORIES: HazardCategory[] = [
   'Flooding',
 ];
 
-export type ReportStatus = 'submitted' | 'verified' | 'fixed';
+export type ReportStatus = 'submitted' | 'verified' | 'in_progress' | 'fixed';
 
 export interface Coords {
   latitude: number;

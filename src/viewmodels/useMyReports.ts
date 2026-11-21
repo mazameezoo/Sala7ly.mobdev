@@ -34,6 +34,7 @@ export function useMyReports() {
   const counts = {
     submitted: all.filter((r) => r.status === 'submitted').length,
     verified: all.filter((r) => r.status === 'verified').length,
+    in_progress: all.filter((r) => r.status === 'in_progress').length,
     fixed: all.filter((r) => r.status === 'fixed').length,
   };
   const reports = filter === 'all' ? all : all.filter((r) => r.status === filter);

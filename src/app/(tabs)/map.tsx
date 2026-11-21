@@ -16,6 +16,7 @@ const CAIRO = { latitude: 30.0444, longitude: 31.2357, latitudeDelta: 0.25, long
 const LEGEND: { key: ReportStatus; label: string }[] = [
   { key: 'submitted', label: 'Submitted' },
   { key: 'verified', label: 'Verified' },
+  { key: 'in_progress', label: 'In progress' },
   { key: 'fixed', label: 'Fixed' },
 ];
 
@@ -64,7 +65,7 @@ export default function MapScreen() {
       <View style={styles.bottom}>
         {!!vm.locateError && <Text style={styles.error}>{vm.locateError}</Text>}
         <Pressable style={styles.locate} onPress={vm.locateMe} hitSlop={8}>
-          <Ionicons name="locate" size={24} color={colors.primary} />
+          <Ionicons name="locate" size={24} color={colors.textPrimary} />
         </Pressable>
 
         {vm.selected ? (
@@ -100,8 +101,8 @@ export default function MapScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, gap: 2 },
-  legend: { position: 'absolute', top: spacing.md, left: spacing.md, right: spacing.md, flexDirection: 'row', gap: spacing.sm, justifyContent: 'center' },
-  legendChip: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, backgroundColor: colors.surface, borderRadius: radius.pill, paddingHorizontal: spacing.ms, paddingVertical: spacing.xs + 2 },
+  legend: { position: 'absolute', top: spacing.md, left: spacing.md, right: spacing.md, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, justifyContent: 'center' },
+  legendChip: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, backgroundColor: colors.surface, borderRadius: radius.pill, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs + 2 },
   legendDot: { width: 10, height: 10, borderRadius: 5 },
   legendText: { color: colors.text, fontSize: font.small, fontWeight: '600' },
   overlay: { position: 'absolute', top: 80, left: spacing.md, right: spacing.md, backgroundColor: colors.surface, borderRadius: radius.md },

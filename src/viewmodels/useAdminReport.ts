@@ -8,10 +8,11 @@ import { ReportStatus, StatusUpdate } from '../models/report';
 export const STATUS_LABELS: Record<ReportStatus, string> = {
   submitted: 'Submitted',
   verified: 'Verified',
+  in_progress: 'In progress',
   fixed: 'Fixed',
 };
 
-const STATUSES: ReportStatus[] = ['submitted', 'verified', 'fixed'];
+const STATUSES: ReportStatus[] = ['submitted', 'verified', 'in_progress', 'fixed'];
 
 export function useAdminReport(id: string, enabled: boolean) {
   const [report, setReport] = useState<AdminReport | null>(null);

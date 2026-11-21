@@ -218,3 +218,41 @@ begin
   return new;
 end;
 $$;
+
+alter table public.reports drop constraint if exists reports_status_check;
+alter table public.reports add constraint reports_status_check check (status in ('submitted','verified','in_progress','fixed'));
+alter table public.status_updates drop constraint if exists status_updates_from_status_check;
+alter table public.status_updates add constraint status_updates_from_status_check check (from_status in ('submitted','verified','in_progress','fixed'));
+alter table public.status_updates drop constraint if exists status_updates_to_status_check;
+alter table public.status_updates add constraint status_updates_to_status_check check (to_status in ('submitted','verified','in_progress','fixed'));
+
+create or replace function public.change_report_status(p_report_id uuid, p_next text)
+returns void language plpgsql security definer set search_path = public
+as $$
+declare
+  v_owner uuid;
+  v_current text;
+  v_category text;
+  v_phrase text;
+begin
+  if coalesce(public.my_role(), '') not in ('authority', 'admin') then
+    raise exception 'Only authorities can change status.';
+  end if;
+  select user_id, status, category into v_owner, v_current, v_category
+  from public.reports where id = p_report_id;
+  if v_owner is null then
+    raise exception 'Hazard not found.';
+  end if;
+  update public.reports set status = p_next where id = p_report_id;
+  insert into public.status_updates (report_id, authority_id, from_status, to_status)
+  values (p_report_id, auth.uid(), v_current, p_next);
+  v_phrase := case p_next
+    when 'in_progress' then 'being fixed. A crew is on site'
+    when 'fixed' then 'fixed. Thanks for reporting it'
+    when 'verified' then 'verified'
+    else 'back to submitted'
+  end;
+  insert into public.notifications (user_id, report_id, title, body)
+  values (v_owner, p_report_id, 'Report update', 'Your ' || lower(v_category) || ' report is ' || v_phrase || '.');
+end;
+$$;

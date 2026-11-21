@@ -4,11 +4,12 @@ import { Report, ReportStatus, StatusUpdate } from '../models/report';
 import { fetchMyReports } from '../services/reportService';
 import { fetchStatusHistory } from '../services/statusService';
 
-const order: ReportStatus[] = ['submitted', 'verified', 'fixed'];
+const order: ReportStatus[] = ['submitted', 'verified', 'in_progress', 'fixed'];
 
 const titles: Record<ReportStatus, string> = {
   submitted: 'Report submitted',
   verified: 'Verified by drivers',
+  in_progress: 'Crew on site',
   fixed: 'Fixed by the authority',
 };
 

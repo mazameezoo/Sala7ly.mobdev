@@ -12,6 +12,7 @@ import { useMyReports } from '../../viewmodels/useMyReports';
 const TILES: { key: ReportStatus; label: string }[] = [
   { key: 'submitted', label: 'Submitted' },
   { key: 'verified', label: 'Verified' },
+  { key: 'in_progress', label: 'In progress' },
   { key: 'fixed', label: 'Fixed' },
 ];
 
@@ -95,10 +96,10 @@ const styles = StyleSheet.create({
   title: { fontSize: font.title, fontWeight: '700', color: colors.text },
   ringCard: { alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.lg, paddingVertical: spacing.lg },
   statRow: { flexDirection: 'row', gap: spacing.sm },
-  stat: { flex: 1, backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md, alignItems: 'center', borderWidth: 2, borderColor: colors.surface },
-  statActive: { borderColor: colors.primary },
-  statNumber: { fontSize: font.heading + 8, fontWeight: '800' },
-  statLabel: { color: colors.muted, fontSize: font.small, marginTop: 2 },
+  stat: { flex: 1, backgroundColor: colors.surface, borderRadius: radius.md, paddingVertical: spacing.md, paddingHorizontal: spacing.xs, alignItems: 'center', borderWidth: 2, borderColor: colors.surface },
+  statActive: { borderColor: colors.textPrimary },
+  statNumber: { fontSize: font.subtitle, fontWeight: '700' },
+  statLabel: { color: colors.muted, fontSize: font.caption, marginTop: 2, textAlign: 'center' },
   hint: { color: colors.muted, fontSize: font.small, textAlign: 'center', marginTop: -spacing.sm },
   card: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md },
   cardTitle: { color: colors.text, fontSize: font.body + 2, fontWeight: '700' },
