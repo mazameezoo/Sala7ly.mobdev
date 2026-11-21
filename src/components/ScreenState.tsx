@@ -6,7 +6,7 @@ import Logo from './Logo';
 export function LoadingState({ label = 'Loading…' }: { label?: string }) {
   return (
     <View style={styles.wrap}>
-      <ActivityIndicator size="large" color={colors.accent} />
+      <ActivityIndicator size="large" color={colors.textSecondary} />
       <Text style={styles.message}>{label}</Text>
     </View>
   );

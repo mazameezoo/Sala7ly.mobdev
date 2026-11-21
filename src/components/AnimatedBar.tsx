@@ -21,5 +21,5 @@ export default function AnimatedBar({ ratio }: { ratio: number }) {
 
 const styles = StyleSheet.create({
   track: { height: 10, borderRadius: radius.pill, backgroundColor: colors.surfaceRaised },
-  fill: { height: 10, borderRadius: radius.pill, backgroundColor: colors.primary },
+  fill: { height: 10, borderRadius: radius.pill, backgroundColor: colors.textSecondary },
 });

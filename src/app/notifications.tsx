@@ -59,7 +59,7 @@ export default function NotificationsScreen() {
             return (
               <FadeInCard key={n.id} index={i}>
                 <PressableScale style={[styles.card, read && styles.cardRead]} onPress={() => vm.markRead(n.id)}>
-                  <Ionicons name={ICONS[n.title] ?? 'notifications-outline'} size={22} color={read ? colors.muted : colors.primary} />
+                  <Ionicons name={ICONS[n.title] ?? 'notifications-outline'} size={22} color={read ? colors.muted : colors.textPrimary} />
                   <View style={styles.flex}>
                     <Text style={[styles.title, read && styles.titleRead]}>{n.title}</Text>
                     <Text style={styles.body}>{n.body}</Text>
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: 'center', backgroundColor: colors.background },
   content: { padding: spacing.md, gap: spacing.md },
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  link: { color: colors.primary, fontSize: font.small, fontWeight: '700' },
+  link: { color: colors.action, fontSize: font.small, fontWeight: '700' },
   linkOff: { color: colors.muted },
   flex: { flex: 1, gap: 4 },
   card: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md },
@@ -90,6 +90,6 @@ const styles = StyleSheet.create({
   titleRead: { fontWeight: '400' },
   body: { color: colors.text, fontSize: font.small },
   muted: { color: colors.muted, fontSize: font.small },
-  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary, marginTop: spacing.xs },
+  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.info, marginTop: spacing.xs },
   error: { color: colors.danger, fontSize: font.small, textAlign: 'center' },
 });

@@ -6,11 +6,13 @@ import { colors, spacing, radius, font } from '../../theme';
 import { LoadingState, ErrorState } from '../../components/ScreenState';
 import { useProfile } from '../../viewmodels/useProfile';
 import { useSignOut } from '../../viewmodels/useSignOut';
+import { useRole } from '../../viewmodels/useRole';
 
 export default function ProfileScreen() {
   const router = useRouter();
   const vm = useProfile();
   const session = useSignOut(() => router.replace('/login'));
+  const { isStaff } = useRole();
 
   return (
     <View style={styles.screen}>
@@ -21,33 +23,41 @@ export default function ProfileScreen() {
       ) : (
         <View style={styles.header}>
           <View style={styles.avatar}>
-            <Ionicons name="person" size={36} color={colors.onPrimary} />
+            <Ionicons name="person" size={36} color={colors.textPrimary} />
           </View>
           <Text style={styles.name}>{vm.name}</Text>
           <Text style={styles.muted}>{vm.email}</Text>
         </View>
       )}
 
+      {isStaff && (
+        <Pressable style={styles.row} onPress={() => router.push('/my-reports')}>
+          <Ionicons name="list-outline" size={22} color={colors.textSecondary} />
+          <Text style={styles.rowText}>My reports</Text>
+          <Ionicons name="chevron-forward" size={20} color={colors.muted} />
+        </Pressable>
+      )}
+
       <Pressable style={styles.row} onPress={() => router.push('/notifications')}>
-        <Ionicons name="notifications-outline" size={22} color={colors.primary} />
+        <Ionicons name="notifications-outline" size={22} color={colors.textSecondary} />
         <Text style={styles.rowText}>Notifications</Text>
         <Ionicons name="chevron-forward" size={20} color={colors.muted} />
       </Pressable>
 
       <Pressable style={styles.row} onPress={() => router.push('/stats')}>
-        <Ionicons name="bar-chart-outline" size={22} color={colors.primary} />
+        <Ionicons name="bar-chart-outline" size={22} color={colors.textSecondary} />
         <Text style={styles.rowText}>Hotspot stats</Text>
         <Ionicons name="chevron-forward" size={20} color={colors.muted} />
       </Pressable>
 
       <View style={styles.row}>
-        <Ionicons name="alarm-outline" size={22} color={colors.primary} />
+        <Ionicons name="alarm-outline" size={22} color={colors.textSecondary} />
         <Text style={styles.rowText}>Nearby hazard alerts</Text>
         <Switch
           value={vm.alertsOn}
           onValueChange={vm.setAlertsOn}
           disabled={vm.loading || !!vm.error}
-          trackColor={{ true: colors.primary, false: colors.border }}
+          trackColor={{ true: colors.success, false: colors.border }}
         />
       </View>
       {!!vm.saveError && <Text style={styles.error}>{vm.saveError}</Text>}
@@ -64,7 +74,7 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background, padding: spacing.md, gap: spacing.md },
   header: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.lg },
-  avatar: { width: 80, height: 80, borderRadius: 40, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  avatar: { width: 80, height: 80, borderRadius: 40, backgroundColor: colors.surfaceRaised, alignItems: 'center', justifyContent: 'center' },
   name: { color: colors.text, fontSize: font.title, fontWeight: '700' },
   muted: { color: colors.muted, fontSize: font.small },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md, minHeight: 56 },
