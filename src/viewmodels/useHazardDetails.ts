@@ -1,14 +1,27 @@
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
+import { Coords, Report, ReportStatus, StatusUpdate } from '../models/report';
 import { fetchReports } from '../services/reportService';
 import { getVerifiedIds, verifyReport } from '../services/verificationService';
+import { fetchStatusHistory } from '../services/statusService';
 import { getCurrentUserId } from '../services/authService';
-import { Report } from '../models/report';
+import { getCurrentCoords } from '../services/positionService';
+import { distanceMeters, formatDistance } from '../services/helpers';
 
 const ALREADY_VERIFIED = 'You already verified this hazard.';
+const CHECKS_NEEDED = 3;
+
+const stepTitles: Record<ReportStatus, string> = {
+  submitted: 'Back to submitted',
+  verified: 'Verified by drivers',
+  in_progress: 'Crew on site',
+  fixed: 'Fixed',
+};
 
 export function useHazardDetails(id: string) {
   const [hazard, setHazard] = useState<Report | null>(null);
+  const [history, setHistory] = useState<StatusUpdate[]>([]);
+  const [here, setHere] = useState<Coords | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [count, setCount] = useState(0);
@@ -20,13 +33,17 @@ export function useHazardDetails(id: string) {
   const load = useCallback(async () => {
     setError(null);
     try {
-      const [reports, verifiedIds, userId] = await Promise.all([
+      const [reports, verifiedIds, userId, changes, coords] = await Promise.all([
         fetchReports(),
         getVerifiedIds().catch(() => [] as string[]),
         getCurrentUserId(),
+        fetchStatusHistory(id).catch(() => [] as StatusUpdate[]),
+        getCurrentCoords(),
       ]);
       const found = reports.find((r) => r.id === id) ?? null;
       setHazard(found);
+      setHistory(changes);
+      setHere(coords);
       setCount(found?.verifications ?? 0);
       setVerified(verifiedIds.includes(id));
       setIsOwn(found !== null && found.userId === userId);
@@ -68,13 +85,41 @@ export function useHazardDetails(id: string) {
     load();
   };
 
-  const canVerify = hazard?.status === 'submitted' && !isOwn;
-  const countLabel = `${count} ${count === 1 ? 'driver' : 'drivers'} verified this`;
-  const reportedLabel = hazard
-    ? hazard.createdAt === 'Just now'
-      ? 'Reported just now'
-      : `Reported ${hazard.createdAt}`
-    : '';
+  const isSubmitted = hazard?.status === 'submitted';
+  const canVerify = isSubmitted && !isOwn;
+  const filled = Math.min(count, CHECKS_NEEDED);
+  const remaining = CHECKS_NEEDED - filled;
+  const meterLabel = isOwn || remaining === 0
+    ? `${filled} of ${CHECKS_NEEDED} driver checks`
+    : `${filled} of ${CHECKS_NEEDED} driver checks · ${remaining} more makes it Verified`;
 
-  return { hazard, loading, error, retry, countLabel, reportedLabel, verified, canVerify, isOwn, saving, verifyError, verify };
+  const when = hazard ? (hazard.createdAt === 'Just now' ? 'just now' : hazard.createdAt) : '';
+  const distance = hazard && here ? ` · ${formatDistance(distanceMeters(here, hazard))} away` : '';
+  const metaLabel = hazard ? (isOwn ? `You reported this ${when}` : `Reported ${when}${distance}`) : '';
+
+  const timeline = hazard
+    ? [
+        { id: 'start', status: 'submitted' as ReportStatus, title: 'Submitted', time: hazard.createdAt },
+        ...history.map((h) => ({ id: h.id, status: h.to, title: stepTitles[h.to], time: h.createdAt })),
+      ]
+    : [];
+
+  return {
+    hazard,
+    loading,
+    error,
+    retry,
+    isSubmitted,
+    canVerify,
+    isOwn,
+    verified,
+    saving,
+    verifyError,
+    verify,
+    filled,
+    checksNeeded: CHECKS_NEEDED,
+    meterLabel,
+    metaLabel,
+    timeline,
+  };
 }

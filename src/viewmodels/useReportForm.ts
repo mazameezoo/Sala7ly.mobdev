@@ -9,7 +9,9 @@ import { validateReport, isReportValid } from './reportValidation';
 
 type PlaceState = { latitude: number; longitude: number; label: string; fromGoogle: boolean };
 
-export function useReportForm(onSubmitted: () => void) {
+const CAIRO: Coords = { latitude: 30.0444, longitude: 31.2357 };
+
+export function useReportForm(onSubmitted: (summary: string) => void) {
   const [category, setCategory] = useState<HazardCategory | null>(null);
   const [description, setDescription] = useState('');
   const [photoUri, setPhotoUri] = useState<string | null>(null);
@@ -66,7 +68,7 @@ export function useReportForm(onSubmitted: () => void) {
     setSaving(true);
     setError(null);
     try {
-      await addReport({
+      const saved = await addReport({
         id: Date.now().toString(),
         category,
         description: description.trim(),
@@ -83,7 +85,7 @@ export function useReportForm(onSubmitted: () => void) {
       setPhotoUri(null);
       setDraftPhoto(null);
       setSaving(false);
-      onSubmitted();
+      onSubmitted(`${saved.category} on ${saved.location}`);
     } catch (e) {
       setSaving(false);
       setError(e instanceof Error ? e.message : 'Could not send the report. Please try again.');
@@ -91,6 +93,9 @@ export function useReportForm(onSubmitted: () => void) {
   };
 
   const locationLabel = locating ? 'Finding your location…' : place?.label ?? 'Location not available';
+  const descriptionCount = description.trim().length;
+  const submitLabel = saving ? 'Sending…' : error ? 'Try again' : 'Submit report';
+  const pickerStart: Coords = place ? { latitude: place.latitude, longitude: place.longitude } : CAIRO;
   const locationTitle = place?.fromGoogle && !locating ? 'Location · Google Maps' : 'Location';
 
   return {
@@ -104,6 +109,9 @@ export function useReportForm(onSubmitted: () => void) {
     locationError,
     locationLabel,
     locationTitle,
+    descriptionCount,
+    submitLabel,
+    pickerStart,
     locate,
     pickerOpen,
     openPicker: () => setPickerOpen(true),
