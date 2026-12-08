@@ -87,7 +87,6 @@ A screen calls a view model, the view model calls a service, and the service ret
 
 ```bash
 npm install
-cp .env.example .env        # add your Supabase URL, Supabase anon key and Google Maps key
 npx expo start              # scan the QR code with Expo Go
 ```
 
@@ -96,8 +95,8 @@ Database: run `docs/supabase-schema.sql` once in the Supabase SQL Editor.
 ## Tests
 
 ```bash
-npm test                    # 21 tests in 4 suites
-npx tsc --noEmit            # 0 type errors
+npm test                    
+npx tsc --noEmit            
 ```
 
 ## Team · Group 24
