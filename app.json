@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "scheme": "roadwatch",
+    "scheme": "sala7ly",
     "userInterfaceStyle": "dark",
     "ios": {
       "icon": "./assets/expo.icon"
