@@ -12,7 +12,7 @@ export default function ProfileScreen() {
   const router = useRouter();
   const vm = useProfile();
   const session = useSignOut(() => router.replace('/login'));
-  const { isStaff } = useRole();
+  const { role, isStaff } = useRole();
 
   return (
     <View style={styles.screen}>
@@ -34,6 +34,14 @@ export default function ProfileScreen() {
         <Pressable style={styles.row} onPress={() => router.push('/my-reports')}>
           <Ionicons name="list-outline" size={22} color={colors.textSecondary} />
           <Text style={styles.rowText}>My reports</Text>
+          <Ionicons name="chevron-forward" size={20} color={colors.muted} />
+        </Pressable>
+      )}
+
+      {role === 'admin' && (
+        <Pressable style={styles.row} onPress={() => router.push('/admin')} accessibilityRole="button">
+          <Ionicons name="shield-outline" size={22} color={colors.textSecondary} />
+          <Text style={styles.rowText}>Admin dashboard</Text>
           <Ionicons name="chevron-forward" size={20} color={colors.muted} />
         </Pressable>
       )}
