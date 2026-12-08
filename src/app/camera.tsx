@@ -83,7 +83,7 @@ export default function CameraScreen() {
           <Ionicons name="images-outline" size={26} color={colors.textPrimary} />
           <Text style={styles.sideText}>Gallery</Text>
         </Pressable>
-        <Pressable style={styles.shutter} onPress={vm.takePhoto} disabled={vm.taking}>
+        <Pressable style={styles.shutter} onPress={vm.takePhoto} disabled={vm.taking} accessibilityRole="button" accessibilityLabel="Take photo">
           {vm.taking ? <ActivityIndicator color={colors.onPrimary} /> : <View style={styles.shutterInner} />}
         </Pressable>
         <View style={styles.sideButton} />
@@ -96,11 +96,11 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, justifyContent: 'center', backgroundColor: colors.background },
   camera: { flex: 1, overflow: 'hidden' },
-  grid: { ...StyleSheet.absoluteFillObject },
-  gridLine: { position: 'absolute', backgroundColor: 'rgba(242,244,247,0.15)' },
+  grid: { ...StyleSheet.absoluteFill },
+  gridLine: { position: 'absolute', backgroundColor: colors.gridLine },
   gridV: { top: 0, bottom: 0, width: 1 },
   gridH: { left: 0, right: 0, height: 1 },
-  tip: { position: 'absolute', top: spacing.md, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.ms, paddingVertical: spacing.sm, borderRadius: radius.pill, backgroundColor: 'rgba(11,13,16,0.8)' },
+  tip: { position: 'absolute', top: spacing.md, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.ms, paddingVertical: spacing.sm, borderRadius: radius.pill, backgroundColor: colors.scrim },
   tipText: { color: colors.textPrimary, fontSize: font.small, fontWeight: '700' },
   toast: { position: 'absolute', left: spacing.md, right: spacing.md, bottom: spacing.md, flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, padding: spacing.ms, borderRadius: radius.md, backgroundColor: colors.surfaceRaised, borderWidth: 1, borderColor: colors.danger + '80' },
   toastText: { flex: 1, color: colors.textPrimary, fontSize: font.small },

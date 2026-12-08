@@ -50,7 +50,7 @@ export default function PinPicker({ visible, start, onCancel, onConfirm }: Props
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  pinWrap: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', paddingBottom: 44 },
+  pinWrap: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', paddingBottom: 44 },
   top: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: spacing.md, alignItems: 'center' },
   hint: { color: colors.text, fontSize: font.small, fontWeight: '700', backgroundColor: colors.surface, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.pill, overflow: 'hidden' },
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.md, paddingTop: spacing.md, backgroundColor: colors.background },

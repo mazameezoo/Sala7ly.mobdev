@@ -24,6 +24,8 @@ export const colors = {
   surface: palette.ink800,
   surfaceRaised: palette.ink700,
   surfaceOverlay: palette.ink650,
+  scrim: 'rgba(11,13,16,0.8)',
+  gridLine: 'rgba(242,244,247,0.15)',
   border: palette.ink600,
   borderStrong: palette.ink500,
   textPrimary: palette.ink100,

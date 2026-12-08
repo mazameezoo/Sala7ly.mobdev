@@ -64,7 +64,7 @@ export default function MapScreen() {
 
       <View style={styles.bottom}>
         {!!vm.locateError && <Text style={styles.error}>{vm.locateError}</Text>}
-        <Pressable style={styles.locate} onPress={vm.locateMe} hitSlop={8}>
+        <Pressable style={styles.locate} onPress={vm.locateMe} hitSlop={8} accessibilityRole="button" accessibilityLabel="Centre map on my location">
           <Ionicons name="locate" size={24} color={colors.textPrimary} />
         </Pressable>
 
@@ -77,7 +77,7 @@ export default function MapScreen() {
                 <Text style={styles.cardSub}>{vm.selected.createdAt}</Text>
               </View>
               <StatusPill status={vm.selected.status} />
-              <Pressable onPress={vm.clear} hitSlop={12}>
+              <Pressable onPress={vm.clear} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close hazard card">
                 <Ionicons name="close" size={22} color={colors.muted} />
               </Pressable>
             </View>

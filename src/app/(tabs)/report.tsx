@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import Text from '../../components/AppText';
 import PinPicker from '../../components/PinPicker';
-import { colors, spacing, radius, font } from '../../theme';
+import { colors, spacing, radius, font, touch } from '../../theme';
 import { HAZARD_CATEGORIES } from '../../models/report';
 import { useReportForm } from '../../viewmodels/useReportForm';
 
@@ -27,7 +27,7 @@ export default function ReportScreen() {
         <View style={[styles.form, vm.saving && styles.locked]} pointerEvents={vm.saving ? 'none' : 'auto'}>
           <View style={styles.group}>
             <FieldLabel title="Photo" state={vm.photoUri ? 'Added' : 'Required'} done={!!vm.photoUri} />
-            <Pressable style={vm.photoUri ? styles.photoBox : styles.dropBox} onPress={() => router.push('/camera')}>
+            <Pressable style={vm.photoUri ? styles.photoBox : styles.dropBox} onPress={() => router.push('/camera')} accessibilityRole="button" accessibilityLabel={vm.photoUri ? 'Change photo' : 'Add photo'}>
               {vm.photoUri ? (
                 <>
                   <Image source={{ uri: vm.photoUri }} style={styles.photo} />
@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
   locationLabel: { color: colors.textPrimary, fontSize: font.body },
   skeleton: { width: 180, height: 14, borderRadius: 7, backgroundColor: colors.surfaceRaised, marginTop: spacing.xs },
   locationActions: { flexDirection: 'row', gap: spacing.sm },
-  smallButton: { minHeight: 36, paddingHorizontal: spacing.ms + 2, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.action, justifyContent: 'center' },
+  smallButton: { minHeight: touch.min, paddingHorizontal: spacing.ms + 2, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.action, justifyContent: 'center' },
   smallButtonText: { color: colors.action, fontSize: font.small, fontWeight: '700' },
   footer: { paddingHorizontal: spacing.md, paddingVertical: spacing.ms, gap: spacing.sm, borderTopWidth: 1, borderTopColor: colors.surfaceRaised, backgroundColor: colors.background },
   banner: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, padding: spacing.ms, borderRadius: radius.md, backgroundColor: colors.danger + '1F', borderWidth: 1, borderColor: colors.danger + '66' },

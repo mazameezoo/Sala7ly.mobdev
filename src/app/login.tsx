@@ -78,7 +78,7 @@ export default function LoginScreen() {
               onChangeText={vm.setPassword}
               accessibilityLabel="Password"
             />
-            <Pressable onPress={vm.toggleShowPassword} hitSlop={12}>
+            <Pressable onPress={vm.toggleShowPassword} hitSlop={12} accessibilityRole="button" accessibilityLabel={vm.showPassword ? 'Hide password' : 'Show password'}>
               <Ionicons name={vm.showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color={colors.muted} />
             </Pressable>
           </View>

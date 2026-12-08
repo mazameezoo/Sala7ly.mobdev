@@ -54,7 +54,7 @@ export default function AdminReportScreen() {
     body = (
       <ScrollView contentContainerStyle={styles.content}>
         {report.photoUri ? (
-          <Pressable onPress={viewer.show}>
+          <Pressable onPress={viewer.show} accessibilityRole="button" accessibilityLabel="View full photo">
             <Image source={{ uri: report.photoUri }} style={styles.photo} />
             <View style={styles.expand}>
               <Ionicons name="expand-outline" size={18} color={colors.textPrimary} />

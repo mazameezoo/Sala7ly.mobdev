@@ -6,7 +6,7 @@ import Text from '../../components/AppText';
 import StatusPill from '../../components/StatusPill';
 import HazardPin from '../../components/HazardPin';
 import { EmptyState, ErrorState } from '../../components/ScreenState';
-import { colors, status, spacing, radius, font } from '../../theme';
+import { colors, status, spacing, radius, font, touch } from '../../theme';
 import { Report } from '../../models/report';
 import { useAuthority, UNDO_MS } from '../../viewmodels/useAuthority';
 
@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
   snackbar: { position: 'absolute', left: spacing.md, right: spacing.md, bottom: spacing.md, backgroundColor: colors.surfaceOverlay, borderRadius: radius.md, overflow: 'hidden' },
   snackRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.ms, paddingVertical: spacing.ms, paddingLeft: spacing.md, paddingRight: spacing.ms },
   snackText: { flex: 1, color: colors.textPrimary, fontSize: font.small },
-  undo: { minHeight: 40, paddingHorizontal: spacing.ms, borderRadius: radius.sm + 4, borderWidth: 1, borderColor: colors.action, justifyContent: 'center' },
+  undo: { minHeight: touch.min, paddingHorizontal: spacing.ms, borderRadius: radius.sm + 4, borderWidth: 1, borderColor: colors.action, justifyContent: 'center' },
   undoText: { color: colors.action, fontSize: font.small, fontWeight: '700' },
   timer: { height: 3, backgroundColor: colors.textPrimary },
 });

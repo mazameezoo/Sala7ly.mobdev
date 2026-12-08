@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import Text from '../components/AppText';
 import StatusPill from '../components/StatusPill';
 import { LoadingState, EmptyState, ErrorState } from '../components/ScreenState';
-import { colors, fonts, spacing, radius, font } from '../theme';
+import { colors, fonts, spacing, radius, font, touch } from '../theme';
 import { useAdminGuard } from '../viewmodels/useAdminGuard';
 import { useAdminDashboard, ADMIN_TABS, STATUS_FILTERS } from '../viewmodels/useAdminDashboard';
 import { useSignOut } from '../viewmodels/useSignOut';
@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
   cardValue: { color: colors.textPrimary, fontSize: font.heading + 4, fontWeight: '700' },
   cardLabel: { color: colors.muted, fontSize: font.small },
   toggle: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: radius.pill, padding: 4 },
-  toggleItem: { flex: 1, minHeight: 40, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  toggleItem: { flex: 1, minHeight: touch.min, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   toggleActive: { backgroundColor: colors.surfaceRaised },
   toggleText: { color: colors.muted, fontSize: font.body, fontWeight: '600' },
   toggleTextActive: { color: colors.text },

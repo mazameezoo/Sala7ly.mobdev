@@ -1,0 +1,45 @@
+Sala7ly unit test results
+Command: npm test (jest with the jest-expo preset)
+Run: 2026-12-08 18:52 Cairo time
+
+PASS __tests__/helpers.test.ts
+  formatTimeAgo
+    ✓ shows Just now under a minute
+    ✓ shows minutes, hours and days
+  distance
+    ✓ is zero for the same point
+    ✓ measures about 111 km for one degree of latitude
+    ✓ formats metres and kilometres
+  plural
+    ✓ adds s except for one
+  dbError
+    ✓ turns network failures into a friendly message
+    ✓ uses the fallback for other errors
+
+PASS __tests__/validation.test.ts
+  validateCredentials
+    ✓ accepts a valid email and password
+    ✓ rejects an invalid email
+    ✓ rejects a password shorter than 6 characters
+    ✓ ignores spaces around the email
+    ✓ matches only real email shapes
+
+PASS __tests__/reportValidation.test.ts
+  validateReport
+    ✓ passes a complete report
+    ✓ requires a photo, category and location
+    ✓ rejects a description under 10 characters and shows the count
+    ✓ rejects a description over 1000 characters
+
+PASS __tests__/geocoding.test.ts
+  pickPlaceName
+    ✓ prefers the street name
+    ✓ falls back to the neighbourhood when there is no street
+    ✓ uses the formatted address when no part matches
+    ✓ returns null for no results
+
+Test Suites: 4 passed, 4 total
+Tests:       21 passed, 21 total
+Snapshots:   0 total
+Time:        0.376 s
+Ran all test suites.
